@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Intersection Trajectory Lab</title>
+    <link rel="stylesheet" href="/assets/styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/vendor/build/three.module.js",
+          "three/addons/": "/vendor/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-block">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <div>
+            <h1>Intersection Trajectory Lab</h1>
+            <p>多模态交通轨迹预测</p>
+          </div>
+        </div>
+        <div class="topbar-status">
+          <span id="model-source" class="model-source">模型检查中</span>
+          <span id="status-chip" class="status-chip" data-state="idle">
+            <span class="status-dot"></span>
+            <span id="status-text">就绪</span>
+          </span>
+        </div>
+      </header>
+
+      <aside class="control-panel">
+        <div class="tabs" role="tablist" aria-label="工作模式">
+          <button class="tab-button active" role="tab" aria-selected="true" data-tab="train">
+            训练
+          </button>
+          <button class="tab-button" role="tab" aria-selected="false" data-tab="predict">
+            预测
+          </button>
+        </div>
+
+        <section id="train-panel" class="tab-panel active" role="tabpanel">
+          <div class="section-heading">
+            <h2>训练参数</h2>
+            <span id="run-id">未开始</span>
+          </div>
+          <form id="training-form">
+            <div class="field-grid">
+              <label>
+                <span>训练轮数</span>
+                <input id="epochs" type="number" min="1" max="100" value="3" />
+              </label>
+              <label>
+                <span>批大小</span>
+                <input id="batch-size" type="number" min="1" max="512" value="32" />
+              </label>
+              <label>
+                <span>训练场景</span>
+                <input id="train-scenes" type="number" min="16" max="100000" value="300" />
+              </label>
+              <label>
+                <span>验证场景</span>
+                <input id="val-scenes" type="number" min="8" max="20000" value="100" />
+              </label>
+            </div>
+
+            <label class="select-field">
+              <span>计算设备</span>
+              <select id="device">
+                <option value="auto">自动选择</option>
+                <option value="cpu">CPU</option>
+                <option value="cuda">CUDA</option>
+              </select>
+            </label>
+
+            <button id="train-button" class="primary-button" type="submit">
+              <span class="button-indicator" aria-hidden="true"></span>
+              <span>开始训练</span>
+            </button>
+          </form>
+
+          <div class="progress-block" aria-live="polite">
+            <div class="progress-copy">
+              <span id="progress-label">等待训练</span>
+              <strong id="progress-value">0 / 0</strong>
+            </div>
+            <div class="progress-track">
+              <span id="progress-bar"></span>
+            </div>
+          </div>
+
+          <div class="metric-grid">
+            <div class="metric-item">
+              <span>验证 minADE</span>
+              <strong id="metric-ade">--</strong>
+              <small>m</small>
+            </div>
+            <div class="metric-item">
+              <span>验证 minFDE</span>
+              <strong id="metric-fde">--</strong>
+              <small>m</small>
+            </div>
+            <div class="metric-item">
+              <span>训练损失</span>
+              <strong id="metric-loss">--</strong>
+            </div>
+            <div class="metric-item">
+              <span>学习率</span>
+              <strong id="metric-lr">--</strong>
+            </div>
+          </div>
+
+          <div class="model-record">
+            <div>
+              <span>全局最佳 minADE</span>
+              <strong id="best-score">--</strong>
+            </div>
+            <div>
+              <span>最佳模型轮次</span>
+              <strong id="best-epoch">--</strong>
+            </div>
+          </div>
+        </section>
+
+        <section id="predict-panel" class="tab-panel" role="tabpanel" hidden>
+          <div class="section-heading">
+            <h2>场景轨迹</h2>
+            <button id="load-sample" class="text-button" type="button">载入示例</button>
+          </div>
+          <label class="json-field">
+            <span>场景 JSON</span>
+            <textarea id="scene-json" spellcheck="false"></textarea>
+          </label>
+          <button id="predict-button" class="primary-button" type="button">
+            使用最佳模型预测
+          </button>
+          <div class="prediction-meta">
+            <span>当前检查点</span>
+            <strong id="checkpoint-name">--</strong>
+          </div>
+        </section>
+      </aside>
+
+      <main class="viewport" aria-label="三维路口轨迹场景">
+        <canvas id="scene-canvas"></canvas>
+        <div class="scene-toolbar">
+          <button id="toggle-animation" type="button">暂停动画</button>
+          <button id="reset-camera" type="button">重置视角</button>
+        </div>
+        <div class="scene-summary">
+          <div><span>参与者</span><strong id="agent-count">0</strong></div>
+          <div><span>预测模式</span><strong id="mode-count">0</strong></div>
+          <div><span>预测时域</span><strong id="horizon-value">0.0 s</strong></div>
+        </div>
+        <div id="trajectory-legend" class="trajectory-legend"></div>
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      </main>
+    </div>
+
+    <script type="module" src="/assets/app.js"></script>
+  </body>
+</html>

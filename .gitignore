@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+dist/
+build/
+*.egg-info/
+outputs/
+node_modules/
+task_plan.md
+findings.md
+progress.md

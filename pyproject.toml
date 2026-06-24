@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "intersection-trajectory-prediction"
+version = "1.0.0"
+description = "Interaction-aware multimodal trajectory prediction for vehicles and pedestrians at intersections"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "torch>=2.1",
+  "numpy>=1.24",
+  "matplotlib>=3.7",
+  "PyYAML>=6.0",
+  "Flask>=3.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+intersection-train = "intersection_prediction.train:main"
+intersection-evaluate = "intersection_prediction.evaluate:main"
+intersection-predict = "intersection_prediction.predict:main"
+intersection-web = "intersection_prediction.web:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
