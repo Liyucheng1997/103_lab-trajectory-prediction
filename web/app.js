@@ -269,13 +269,36 @@ function animate() {
 }
 
 async function api(path, options = {}) {
-  const response = await fetch(path, {
-    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
-    ...options,
-  });
-  const body = await response.json();
-  if (!response.ok) throw new Error(body.error || `Request failed: ${response.status}`);
-  return body;
+  try {
+    const response = await fetch(path, {
+      headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+      ...options,
+    });
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.error || `Request failed: ${response.status}`);
+    return body;
+  } catch (err) {
+    /* 线上演示模式（GitHub Pages 无后端）：降级到内置示例数据 */
+    if (path === "/api/sample") {
+      const r = await fetch("demo/sample_scene.json");
+      if (r.ok) return r.json();
+    }
+    if (path === "/api/predict") {
+      const r = await fetch("demo/demo_prediction.json");
+      if (r.ok) {
+        const data = await r.json();
+        showToast("线上演示模式：展示预置预测结果，实时推理请本地运行后端");
+        return { ...data, model: data.model || { checkpoint: "demo_prediction.json", source: "预置演示" } };
+      }
+    }
+    if (path === "/api/status") {
+      return { state: "idle", run_id: "演示模式", message: "线上为演示版，训练请本地运行后端" };
+    }
+    if (path === "/api/train") {
+      throw new Error("线上为演示版，训练功能请在本地运行 Python 后端");
+    }
+    throw err;
+  }
 }
 
 function showToast(message, isError = false) {
