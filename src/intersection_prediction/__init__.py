@@ -4,5 +4,5 @@ from .config import ExperimentConfig
 from .model import MultimodalTrajectoryPredictor
 
 __all__ = ["ExperimentConfig", "MultimodalTrajectoryPredictor"]
-__version__ = "0.1.0"
+__version__ = "1.1.0"
 

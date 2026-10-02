@@ -20,6 +20,7 @@ jobs:
           mkdir -p dist/assets dist/demo
           cp web/index.html dist/
           cp web/app.js web/styles.css dist/assets/
+          cp -r web/scene dist/assets/scene
           cp web/demo/* dist/demo/
           sed -i 's#"/assets/#"./assets/#g' dist/index.html
       - uses: actions/upload-pages-artifact@v3

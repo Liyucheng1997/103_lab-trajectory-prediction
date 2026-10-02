@@ -146,17 +146,80 @@
       </aside>
 
       <main class="viewport" aria-label="三维路口轨迹场景">
-        <canvas id="scene-canvas"></canvas>
-        <div class="scene-toolbar">
-          <button id="toggle-animation" type="button">暂停动画</button>
-          <button id="reset-camera" type="button">重置视角</button>
+        <canvas id="scene-canvas" tabindex="0"></canvas>
+
+        <div class="scene-toolbar" role="toolbar" aria-label="视图控制">
+          <div class="segmented" role="group" aria-label="相机视角">
+            <button type="button" class="active" data-camera="orbit" title="透视视角 (1)">透视</button>
+            <button type="button" data-camera="bev" title="鸟瞰视角 (2)">鸟瞰</button>
+            <button type="button" data-camera="follow" title="跟随选中主体 (3)">跟随</button>
+          </div>
+          <button id="toggle-night" type="button" class="tool-button" aria-pressed="false" title="昼夜切换 (N)">
+            <span class="tool-icon sun" aria-hidden="true"></span><span>白天</span>
+          </button>
+          <div class="layer-menu">
+            <button id="layer-button" type="button" class="tool-button" aria-expanded="false" aria-controls="layer-panel">图层</button>
+            <div id="layer-panel" class="layer-panel" hidden>
+              <label><input type="checkbox" data-layer="allModes" checked /> 全部预测模式</label>
+              <label><input type="checkbox" data-layer="boxes" checked /> 感知框</label>
+              <label><input type="checkbox" data-layer="labels" checked /> 主体标签</label>
+              <label><input type="checkbox" data-layer="buildings" checked /> 建筑物</label>
+            </div>
+          </div>
+          <button id="reset-camera" type="button" class="tool-button" title="重置视角 (R)">重置</button>
         </div>
+
         <div class="scene-summary">
           <div><span>参与者</span><strong id="agent-count">0</strong></div>
           <div><span>预测模式</span><strong id="mode-count">0</strong></div>
           <div><span>预测时域</span><strong id="horizon-value">0.0 s</strong></div>
+          <div class="signal-cell">
+            <span>信号相位</span>
+            <strong><i id="signal-ew" class="signal-dot"></i>东西 <i id="signal-ns" class="signal-dot"></i>南北</strong>
+          </div>
         </div>
+
+        <section id="agent-card" class="agent-card" hidden aria-live="polite">
+          <header>
+            <div>
+              <span id="agent-card-type" class="agent-type"></span>
+              <h3 id="agent-card-id"></h3>
+            </div>
+            <button id="agent-card-close" type="button" class="icon-button" aria-label="取消选择">×</button>
+          </header>
+          <dl class="agent-stats">
+            <div><dt>车型</dt><dd id="agent-card-model">--</dd></div>
+            <div><dt>速度</dt><dd id="agent-card-speed">--</dd></div>
+            <div><dt>航向</dt><dd id="agent-card-heading">--</dd></div>
+            <div><dt>位置</dt><dd id="agent-card-position">--</dd></div>
+          </dl>
+          <div class="mode-list-title">预测模式 <small>点击切换回放轨迹</small></div>
+          <ol id="agent-card-modes" class="mode-list"></ol>
+        </section>
+
         <div id="trajectory-legend" class="trajectory-legend"></div>
+
+        <div class="timeline" aria-label="时间轴">
+          <button id="step-back" type="button" class="icon-button" title="后退一帧 (←)" aria-label="后退一帧">‹</button>
+          <button id="toggle-animation" type="button" class="play-button" title="播放/暂停 (空格)" aria-label="暂停">
+            <span class="play-icon" aria-hidden="true"></span>
+          </button>
+          <button id="step-forward" type="button" class="icon-button" title="前进一帧 (→)" aria-label="前进一帧">›</button>
+          <div class="timeline-track">
+            <div class="timeline-phases" aria-hidden="true">
+              <span id="phase-observed">观测</span>
+              <span id="phase-predicted">预测</span>
+            </div>
+            <input id="timeline" type="range" min="0" max="1" step="0.01" value="0" aria-label="回放时间" />
+          </div>
+          <output id="time-value" class="time-value">t = 0.0 s</output>
+          <select id="playback-speed" aria-label="回放速度">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+          </select>
+        </div>
+
         <div id="toast" class="toast" role="status" aria-live="polite"></div>
       </main>
     </div>
